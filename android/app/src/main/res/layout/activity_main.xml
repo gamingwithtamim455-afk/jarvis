@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#02070C">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="GUDDU  REMOTE"
+            android:textColor="#35C6FF"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.15" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="18dp"
+            android:text="PC-র JARVIS-কে ভয়েস কমান্ড পাঠায়"
+            android:textColor="#88AACC"
+            android:textSize="13sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="PC-র IP" android:textColor="#9CC" android:textSize="13sp" />
+        <EditText android:id="@+id/ip"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="192.168.0.105" android:inputType="text"
+            android:textColor="#EAF6FF" android:textColorHint="#4A6072" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="পোর্ট" android:textColor="#9CC" android:textSize="13sp" />
+        <EditText android:id="@+id/port"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="8787" android:inputType="number"
+            android:textColor="#EAF6FF" android:textColorHint="#4A6072" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="PIN" android:textColor="#9CC" android:textSize="13sp" />
+        <EditText android:id="@+id/pin"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="6 ডিজিট" android:inputType="number"
+            android:textColor="#EAF6FF" android:textColorHint="#4A6072" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="ভাষা" android:textColor="#9CC" android:textSize="13sp" />
+        <RadioGroup android:id="@+id/lang"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/lang_hi" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="हिंदी" android:textColor="#DEF" />
+            <RadioButton android:id="@+id/lang_bn" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                android:text="বাংলা" android:textColor="#DEF" />
+            <RadioButton android:id="@+id/lang_en" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                android:text="EN" android:textColor="#DEF" />
+        </RadioGroup>
+
+        <Button android:id="@+id/test"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="সংযোগ টেস্ট করো"
+            android:backgroundTint="#123A4F" android:textColor="#9DE" />
+
+        <Button android:id="@+id/start"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="START — শোনা শুরু"
+            android:backgroundTint="#1C86B6" android:textColor="#FFFFFF" android:textStyle="bold" />
+
+        <Button android:id="@+id/stop"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="STOP — বন্ধ"
+            android:backgroundTint="#3A1620" android:textColor="#FFC9C9" />
+
+        <TextView android:id="@+id/status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="বন্ধ"
+            android:textColor="#9DE" android:textSize="15sp"
+            android:gravity="center" />
+
+    </LinearLayout>
+</ScrollView>

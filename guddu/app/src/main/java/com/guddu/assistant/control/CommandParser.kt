@@ -31,10 +31,19 @@ object CommandParser {
         if (hasAny(low, "scroll up", "upor scroll", "উপরে স্ক্রল")) return "::scrollup"
         if (hasAny(low, "scroll", "niche scroll", "স্ক্রল", "নিচে")) return "::scrolldown"
 
-        // --- call ---
-        if (hasAny(low, "call", "phone", "dial", "কল", "ফোন", "कॉल")) {
+        // --- camera / video ---
+        if (hasAny(low, "selfie", "front camera", "সেলফি")) return "::selfie"
+        if (hasAny(low, "video record", "record video", "video camera", "ভিডিও রেকর্ড")) return "::video"
+        if (hasAny(low, "camera", "ক্যামেরা", "कैमरा")) return "::camera"
+        if (hasAny(low, "video", "ভিডিও", "वीडियो")) return "::video"
+
+        // --- call (number, or by contact name) ---
+        if (hasAny(low, "call", "dial", "kol", "কল", "ফোন করো", "कॉल", "phone karo")) {
             val num = Regex("[+]?[0-9][0-9\\- ]{5,}").find(t)?.value?.replace(" ", "")?.replace("-", "")
             if (num != null) return "::call $num"
+            val name = stripWords(low, listOf("call", "dial", "kol", "কল", "করো", "ko", "কে", "ke",
+                "phone", "ফোন", "কর", "koro", "to", "কে", "please"))
+            if (name.isNotBlank()) return "::call_name ${name.trim()}"
         }
 
         // --- youtube search ---

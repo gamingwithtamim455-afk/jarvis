@@ -44,7 +44,8 @@ fun SettingsScreen(
     vm: AssistantViewModel,
     onBack: () -> Unit,
     onEnableAccessibility: () -> Unit,
-    onAllowOverlay: () -> Unit
+    onAllowOverlay: () -> Unit,
+    onOpenControl: () -> Unit
 ) {
     val s = vm.settings.value
     var name by remember { mutableStateOf(s.assistantName) }
@@ -127,9 +128,11 @@ fun SettingsScreen(
             }
 
             SectionTitle("Phone control")
-            Text("GUDDU can open apps and search right away. For back / home / scroll on any app, " +
-                "turn on the accessibility service.",
+            Text("Give GUDDU only the access you want — each permission has its own button.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Button(onClick = onOpenControl, modifier = Modifier.fillMaxWidth()) {
+                Text("Open Control Center (permissions)")
+            }
             OutlinedButton(onClick = onEnableAccessibility, modifier = Modifier.fillMaxWidth()) {
                 Text("Enable phone control (Accessibility)")
             }

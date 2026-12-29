@@ -47,7 +47,7 @@ object Llm {
         conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
         val code = conn.responseCode
         val text = readBody(conn, code)
-        if (code !in 200..299) return "\u26A0\uFE0F [$code] ${shorten(text)}"
+        if (code !in 200..299) return friendlyError(code, s.provider, text)
         return try {
             JSONObject(text).getJSONArray("choices").getJSONObject(0)
                 .getJSONObject("message").getString("content").trim()
@@ -84,7 +84,7 @@ object Llm {
         conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
         val code = conn.responseCode
         val text = readBody(conn, code)
-        if (code !in 200..299) return "\u26A0\uFE0F [$code] ${shorten(text)}"
+        if (code !in 200..299) return friendlyError(code, "Gemini", text)
         return try {
             JSONObject(text).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
@@ -97,6 +97,13 @@ object Llm {
     private fun readBody(conn: HttpURLConnection, code: Int): String {
         val stream = if (code in 200..299) conn.inputStream else conn.errorStream
         return stream?.bufferedReader()?.use(BufferedReader::readText) ?: ""
+    }
+
+    private fun friendlyError(code: Int, provider: String, raw: String): String = when (code) {
+        401, 403 -> "\u26A0\uFE0F $provider key invalid or not enabled. Open Settings \u25B8 check the API key, or switch provider to Groq (free)."
+        429 -> "\u26A0\uFE0F Too many requests \u2014 wait a moment and try again."
+        404 -> "\u26A0\uFE0F Model not found. Check the model name in Settings."
+        else -> "\u26A0\uFE0F [$code] ${shorten(raw)}"
     }
 
     private fun shorten(t: String): String =

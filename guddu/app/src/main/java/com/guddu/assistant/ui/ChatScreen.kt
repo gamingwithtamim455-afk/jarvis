@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -49,6 +50,7 @@ fun ChatScreen(
     liveOn: Boolean,
     onMic: () -> Unit,
     onToggleLive: () -> Unit,
+    onOpenControl: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val name = vm.settings.value.assistantName
@@ -84,6 +86,9 @@ fun ChatScreen(
                     "Live",
                     tint = if (liveOn) Accent else MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            IconButton(onClick = onOpenControl) {
+                Icon(Icons.Filled.Security, "Control Center", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { vm.clear() }) {
                 Icon(Icons.Filled.Delete, "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)

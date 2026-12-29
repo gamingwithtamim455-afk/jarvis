@@ -21,6 +21,7 @@ data class Settings(
             "When the user wants you to DO something on the phone, reply with ONLY one command line " +
             "starting with :: and nothing else. Commands:\n" +
             "::open <app or site>  ::web <query or url>  ::yt <query>  ::call <number>  " +
+            "::call_name <contact name>  ::camera  ::selfie  ::video  " +
             "::torch on|off  ::home  ::back  ::recents  ::notifications  ::settings\n" +
             "For everything else, just answer normally and briefly. Never pretend you did something you cannot."
     }

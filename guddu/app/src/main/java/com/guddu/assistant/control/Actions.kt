@@ -40,6 +40,10 @@ object Actions {
                 "web" -> openUrlOrSearch(ctx, arg)
                 "yt", "youtube" -> youtube(ctx, arg)
                 "call" -> call(ctx, arg)
+                "call_name" -> callByName(ctx, arg)
+                "camera" -> openCamera(ctx, false)
+                "selfie" -> openCamera(ctx, true)
+                "video" -> openVideo(ctx)
                 "torch", "flash", "flashlight" -> torch(ctx, arg.lowercase() != "off")
                 "home" -> global(ctx) { it.home() } ?: "🏠 Home"
                 "back" -> global(ctx) { it.back() } ?: "◀ Back"
@@ -110,6 +114,44 @@ object Actions {
         val intent = Intent(action, Uri.parse("tel:$n")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(intent)
         return if (canCall) "Calling $n" else "Dialing $n"
+    }
+
+    private fun callByName(ctx: Context, name: String): String {
+        if (name.isBlank()) return "\u26A0\uFE0F who should I call?"
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_CONTACTS)
+            != PackageManager.PERMISSION_GRANTED
+        ) return "\u26A0\uFE0F Allow Contacts first (Control Center \u25B8 Contacts)"
+        val uri = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        val proj = arrayOf(
+            android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER,
+            android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+        )
+        val sel = android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " LIKE ?"
+        ctx.contentResolver.query(uri, proj, sel, arrayOf("%$name%"), null)?.use { c ->
+            if (c.moveToFirst()) {
+                val number = c.getString(0)
+                val disp = c.getString(1)
+                val r = call(ctx, number)
+                return "$r \u2014 $disp"
+            }
+        }
+        return "\u26A0\uFE0F no contact named \"$name\""
+    }
+
+    private fun openCamera(ctx: Context, front: Boolean): String {
+        val intent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (front) intent.putExtra("android.intent.extras.CAMERA_FACING", 1)
+        ctx.startActivity(intent)
+        return if (front) "Opening front camera" else "Opening camera"
+    }
+
+    private fun openVideo(ctx: Context): String {
+        ctx.startActivity(
+            Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        return "Opening video camera"
     }
 
     private fun torch(ctx: Context, on: Boolean): String {

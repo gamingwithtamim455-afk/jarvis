@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +20,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,9 +37,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guddu.assistant.AssistantViewModel
 import com.guddu.assistant.data.Settings
+import com.guddu.assistant.voice.Speaker
 
 @Composable
-fun SettingsScreen(vm: AssistantViewModel, onBack: () -> Unit) {
+fun SettingsScreen(
+    vm: AssistantViewModel,
+    onBack: () -> Unit,
+    onEnableAccessibility: () -> Unit,
+    onAllowOverlay: () -> Unit
+) {
     val s = vm.settings.value
     var name by remember { mutableStateOf(s.assistantName) }
     var provider by remember { mutableStateOf(s.provider) }
@@ -45,14 +54,35 @@ fun SettingsScreen(vm: AssistantViewModel, onBack: () -> Unit) {
     var baseUrl by remember { mutableStateOf(s.baseUrl) }
     var speak by remember { mutableStateOf(s.speakReplies) }
     var sysPrompt by remember { mutableStateOf(s.systemPrompt) }
+    var pitch by remember { mutableStateOf(s.ttsPitch) }
+    var rate by remember { mutableStateOf(s.ttsRate) }
+    var voice by remember { mutableStateOf(s.ttsVoice) }
     var menuOpen by remember { mutableStateOf(false) }
+    var voiceMenu by remember { mutableStateOf(false) }
+
+    fun persist() {
+        vm.updateSettings(
+            Settings(
+                assistantName = name.ifBlank { "GUDDU" },
+                provider = provider,
+                apiKey = apiKey.trim(),
+                model = model.trim().ifBlank { defaultModel(provider) },
+                baseUrl = baseUrl.trim().ifBlank { "http://127.0.0.1:11434" },
+                speakReplies = speak,
+                ttsVoice = voice,
+                ttsPitch = pitch,
+                ttsRate = rate,
+                systemPrompt = sysPrompt
+            )
+        )
+    }
 
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(
             Modifier.fillMaxWidth().background(SurfaceDark).padding(8.dp, 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = { persist(); onBack() }) {
                 Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
             Text("Settings", color = MaterialTheme.colorScheme.onSurface,
@@ -60,8 +90,7 @@ fun SettingsScreen(vm: AssistantViewModel, onBack: () -> Unit) {
         }
 
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(16.dp),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Label("Assistant name (users can change this)")
@@ -78,9 +107,7 @@ fun SettingsScreen(vm: AssistantViewModel, onBack: () -> Unit) {
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     Settings.PROVIDERS.forEach { p ->
                         DropdownMenuItem(text = { Text(p) }, onClick = {
-                            provider = p
-                            menuOpen = false
-                            model = defaultModel(p)
+                            provider = p; menuOpen = false; model = defaultModel(p)
                         })
                     }
                 }
@@ -99,37 +126,54 @@ fun SettingsScreen(vm: AssistantViewModel, onBack: () -> Unit) {
                 OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(), singleLine = true)
             }
 
+            SectionTitle("Phone control")
+            Text("GUDDU can open apps and search right away. For back / home / scroll on any app, " +
+                "turn on the accessibility service.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            OutlinedButton(onClick = onEnableAccessibility, modifier = Modifier.fillMaxWidth()) {
+                Text("Enable phone control (Accessibility)")
+            }
+            OutlinedButton(onClick = onAllowOverlay, modifier = Modifier.fillMaxWidth()) {
+                Text("Allow floating orb (overlay)")
+            }
+
+            SectionTitle("Voice")
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Speak replies aloud", color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f))
                 Switch(checked = speak, onCheckedChange = { speak = it })
             }
 
-            Label("Personality / system prompt  ({name} = assistant name)")
+            Label("Voice")
+            Row(
+                Modifier.fillMaxWidth().background(SurfaceHi, MaterialTheme.shapes.small)
+                    .clickable { voiceMenu = true }.padding(16.dp, 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(if (voice.isBlank()) "Default" else voice,
+                    color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.ArrowDropDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                DropdownMenu(expanded = voiceMenu, onDismissRequest = { voiceMenu = false },
+                    modifier = Modifier.heightIn(max = 320.dp)) {
+                    DropdownMenuItem(text = { Text("Default") }, onClick = { voice = ""; voiceMenu = false })
+                    Speaker.cachedVoices.forEach { v ->
+                        DropdownMenuItem(text = { Text(v, fontSize = 12.sp) }, onClick = { voice = v; voiceMenu = false })
+                    }
+                }
+            }
+            Label("Pitch  ${"%.1f".format(pitch)}")
+            Slider(value = pitch, onValueChange = { pitch = it }, valueRange = 0.5f..2.0f)
+            Label("Speed  ${"%.1f".format(rate)}")
+            Slider(value = rate, onValueChange = { rate = it }, valueRange = 0.5f..2.0f)
+
+            SectionTitle("Personality")
+            Label("System prompt  ({name} = assistant name)")
             OutlinedTextField(sysPrompt, { sysPrompt = it }, Modifier.fillMaxWidth(), minLines = 3)
 
-            Button(
-                onClick = {
-                    vm.updateSettings(
-                        Settings(
-                            assistantName = name.ifBlank { "GUDDU" },
-                            provider = provider,
-                            apiKey = apiKey.trim(),
-                            model = model.trim().ifBlank { defaultModel(provider) },
-                            baseUrl = baseUrl.trim().ifBlank { "http://127.0.0.1:11434" },
-                            speakReplies = speak,
-                            systemPrompt = sysPrompt
-                        )
-                    )
-                    onBack()
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Save") }
+            Button(onClick = { persist(); onBack() }, modifier = Modifier.fillMaxWidth()) { Text("Save") }
 
-            Text(
-                "Tip: for a model installed on this phone, pick \"Local\" and run Ollama (port 11434) or a llama.cpp server. No internet needed for Local.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
-            )
+            Text("Tip: for a model on this phone, pick \"Local\" and run Ollama (port 11434) — works with no internet.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
     }
 }
@@ -145,4 +189,10 @@ private fun defaultModel(provider: String): String = when (provider) {
 @Composable
 private fun Label(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, color = Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 6.dp))
 }

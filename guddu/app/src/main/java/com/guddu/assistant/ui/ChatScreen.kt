@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Send
@@ -45,7 +46,9 @@ import com.guddu.assistant.model.ChatMsg
 fun ChatScreen(
     vm: AssistantViewModel,
     listening: Boolean,
+    liveOn: Boolean,
     onMic: () -> Unit,
+    onToggleLive: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val name = vm.settings.value.assistantName
@@ -75,6 +78,13 @@ fun ChatScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 10.dp).weight(1f)
             )
+            IconButton(onClick = onToggleLive) {
+                Icon(
+                    Icons.Filled.Bolt,
+                    "Live",
+                    tint = if (liveOn) Accent else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             IconButton(onClick = { vm.clear() }) {
                 Icon(Icons.Filled.Delete, "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }

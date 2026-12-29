@@ -9,10 +9,13 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
-/** Text-to-speech wrapper using the device's built-in TTS engine. */
+/** Text-to-speech wrapper with pitch / rate / voice selection. */
 class Speaker(context: Context) : TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
     private var ready = false
+    private var voiceName = ""
+    private var pitch = 1.0f
+    private var rate = 1.0f
 
     override fun onInit(status: Int) {
         ready = status == TextToSpeech.SUCCESS
@@ -21,6 +24,25 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
             if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts?.language = Locale.ENGLISH
             }
+            applyConfig()
+            try { cachedVoices = tts?.voices?.mapNotNull { it.name }?.sorted() ?: emptyList() }
+            catch (_: Exception) {}
+        }
+    }
+
+    fun configure(voice: String, pitch: Float, rate: Float) {
+        this.voiceName = voice
+        this.pitch = pitch
+        this.rate = rate
+        if (ready) applyConfig()
+    }
+
+    private fun applyConfig() {
+        tts?.setPitch(pitch.coerceIn(0.5f, 2.0f))
+        tts?.setSpeechRate(rate.coerceIn(0.5f, 2.0f))
+        if (voiceName.isNotBlank()) {
+            try { tts?.voices?.firstOrNull { it.name == voiceName }?.let { tts?.voice = it } }
+            catch (_: Exception) {}
         }
     }
 
@@ -33,9 +55,12 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
     fun stop() { tts?.stop() }
 
     fun shutdown() {
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
+        tts?.stop(); tts?.shutdown(); tts = null
+    }
+
+    companion object {
+        /** Filled after the first TTS init; read by the settings screen. */
+        @Volatile var cachedVoices: List<String> = emptyList()
     }
 }
 

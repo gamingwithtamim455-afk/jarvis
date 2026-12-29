@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Simple SharedPreferences-backed settings store (zero extra dependencies). */
 class Prefs(context: Context) {
-    private val sp = context.getSharedPreferences("guddu", Context.MODE_PRIVATE)
+    private val sp = context.applicationContext.getSharedPreferences("guddu", Context.MODE_PRIVATE)
 
     fun load(): Settings {
         val d = Settings()
@@ -15,6 +15,9 @@ class Prefs(context: Context) {
             model = sp.getString("model", d.model) ?: d.model,
             baseUrl = sp.getString("baseUrl", d.baseUrl) ?: d.baseUrl,
             speakReplies = sp.getBoolean("speakReplies", d.speakReplies),
+            ttsVoice = sp.getString("ttsVoice", d.ttsVoice) ?: d.ttsVoice,
+            ttsPitch = sp.getFloat("ttsPitch", d.ttsPitch),
+            ttsRate = sp.getFloat("ttsRate", d.ttsRate),
             systemPrompt = sp.getString("systemPrompt", d.systemPrompt) ?: d.systemPrompt
         )
     }
@@ -27,6 +30,9 @@ class Prefs(context: Context) {
             .putString("model", s.model)
             .putString("baseUrl", s.baseUrl)
             .putBoolean("speakReplies", s.speakReplies)
+            .putString("ttsVoice", s.ttsVoice)
+            .putFloat("ttsPitch", s.ttsPitch)
+            .putFloat("ttsRate", s.ttsRate)
             .putString("systemPrompt", s.systemPrompt)
             .apply()
     }

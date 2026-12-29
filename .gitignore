@@ -6,3 +6,10 @@ android/local.properties
 android/out/
 *.iml
 .idea/
+
+# GUDDU app
+guddu/.gradle/
+guddu/build/
+guddu/app/build/
+guddu/local.properties
+guddu/out/

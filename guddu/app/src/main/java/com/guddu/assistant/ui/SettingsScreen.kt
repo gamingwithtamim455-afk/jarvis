@@ -1,0 +1,148 @@
+package com.guddu.assistant.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.guddu.assistant.AssistantViewModel
+import com.guddu.assistant.data.Settings
+
+@Composable
+fun SettingsScreen(vm: AssistantViewModel, onBack: () -> Unit) {
+    val s = vm.settings.value
+    var name by remember { mutableStateOf(s.assistantName) }
+    var provider by remember { mutableStateOf(s.provider) }
+    var apiKey by remember { mutableStateOf(s.apiKey) }
+    var model by remember { mutableStateOf(s.model) }
+    var baseUrl by remember { mutableStateOf(s.baseUrl) }
+    var speak by remember { mutableStateOf(s.speakReplies) }
+    var sysPrompt by remember { mutableStateOf(s.systemPrompt) }
+    var menuOpen by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().background(Bg)) {
+        Row(
+            Modifier.fillMaxWidth().background(SurfaceDark).padding(8.dp, 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface)
+            }
+            Text("Settings", color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        }
+
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Label("Assistant name (users can change this)")
+            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true)
+
+            Label("Model provider")
+            Row(
+                Modifier.fillMaxWidth().background(SurfaceHi, MaterialTheme.shapes.small)
+                    .clickable { menuOpen = true }.padding(16.dp, 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(provider, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.ArrowDropDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    Settings.PROVIDERS.forEach { p ->
+                        DropdownMenuItem(text = { Text(p) }, onClick = {
+                            provider = p
+                            menuOpen = false
+                            model = defaultModel(p)
+                        })
+                    }
+                }
+            }
+
+            Label("Model name")
+            OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), singleLine = true,
+                placeholder = { Text(defaultModel(provider)) })
+
+            if (provider == "Local") {
+                Label("Local server URL (Ollama / llama.cpp)")
+                OutlinedTextField(baseUrl, { baseUrl = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text("http://127.0.0.1:11434") })
+            } else {
+                Label("API key")
+                OutlinedTextField(apiKey, { apiKey = it }, Modifier.fillMaxWidth(), singleLine = true)
+            }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Speak replies aloud", color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f))
+                Switch(checked = speak, onCheckedChange = { speak = it })
+            }
+
+            Label("Personality / system prompt  ({name} = assistant name)")
+            OutlinedTextField(sysPrompt, { sysPrompt = it }, Modifier.fillMaxWidth(), minLines = 3)
+
+            Button(
+                onClick = {
+                    vm.updateSettings(
+                        Settings(
+                            assistantName = name.ifBlank { "GUDDU" },
+                            provider = provider,
+                            apiKey = apiKey.trim(),
+                            model = model.trim().ifBlank { defaultModel(provider) },
+                            baseUrl = baseUrl.trim().ifBlank { "http://127.0.0.1:11434" },
+                            speakReplies = speak,
+                            systemPrompt = sysPrompt
+                        )
+                    )
+                    onBack()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Save") }
+
+            Text(
+                "Tip: for a model installed on this phone, pick \"Local\" and run Ollama (port 11434) or a llama.cpp server. No internet needed for Local.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
+            )
+        }
+    }
+}
+
+private fun defaultModel(provider: String): String = when (provider) {
+    "Gemini" -> "gemini-2.5-flash"
+    "Groq" -> "llama-3.3-70b-versatile"
+    "OpenRouter" -> "openai/gpt-4o-mini"
+    "Local" -> "qwen2.5"
+    else -> ""
+}
+
+@Composable
+private fun Label(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+}

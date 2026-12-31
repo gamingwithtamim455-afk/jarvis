@@ -15,6 +15,7 @@ class Prefs(context: Context) {
             model = sp.getString("model", d.model) ?: d.model,
             baseUrl = sp.getString("baseUrl", d.baseUrl) ?: d.baseUrl,
             speakReplies = sp.getBoolean("speakReplies", d.speakReplies),
+            character = sp.getString("character", d.character) ?: d.character,
             ttsVoice = sp.getString("ttsVoice", d.ttsVoice) ?: d.ttsVoice,
             ttsPitch = sp.getFloat("ttsPitch", d.ttsPitch),
             ttsRate = sp.getFloat("ttsRate", d.ttsRate),
@@ -30,6 +31,7 @@ class Prefs(context: Context) {
             .putString("model", s.model)
             .putString("baseUrl", s.baseUrl)
             .putBoolean("speakReplies", s.speakReplies)
+            .putString("character", s.character)
             .putString("ttsVoice", s.ttsVoice)
             .putFloat("ttsPitch", s.ttsPitch)
             .putFloat("ttsRate", s.ttsRate)

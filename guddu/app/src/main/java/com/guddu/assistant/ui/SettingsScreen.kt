@@ -1,15 +1,22 @@
 package com.guddu.assistant.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -32,6 +39,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,6 +65,7 @@ fun SettingsScreen(
     var model by remember { mutableStateOf(s.model) }
     var baseUrl by remember { mutableStateOf(s.baseUrl) }
     var speak by remember { mutableStateOf(s.speakReplies) }
+    var character by remember { mutableStateOf(s.character) }
     var sysPrompt by remember { mutableStateOf(s.systemPrompt) }
     var pitch by remember { mutableStateOf(s.ttsPitch) }
     var rate by remember { mutableStateOf(s.ttsRate) }
@@ -70,6 +82,7 @@ fun SettingsScreen(
                 model = model.trim().ifBlank { defaultModel(provider) },
                 baseUrl = baseUrl.trim().ifBlank { "http://127.0.0.1:11434" },
                 speakReplies = speak,
+                character = character,
                 ttsVoice = voice,
                 ttsPitch = pitch,
                 ttsRate = rate,
@@ -96,6 +109,45 @@ fun SettingsScreen(
         ) {
             Label("Assistant name (users can change this)")
             OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true)
+
+            SectionTitle("Character")
+            Text("Pick a face — each has its own voice.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Characters.all.forEach { c ->
+                    val selected = c.id == character
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.width(66.dp).clickable { character = c.id }) {
+                        Box(
+                            Modifier.size(60.dp).clip(RoundedCornerShape(50))
+                                .background(SurfaceHi)
+                                .border(
+                                    width = if (selected) 3.dp else 1.dp,
+                                    color = if (selected) Accent else Color(0x33FFFFFF),
+                                    shape = RoundedCornerShape(50)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (c.id == "guddu") {
+                                Box(Modifier.size(18.dp).background(Accent, RoundedCornerShape(50)))
+                            } else {
+                                Image(
+                                    painter = painterResource(c.avatar),
+                                    contentDescription = c.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(60.dp).clip(RoundedCornerShape(50))
+                                )
+                            }
+                        }
+                        Text(c.name, fontSize = 11.sp,
+                            color = if (selected) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 3.dp))
+                    }
+                }
+            }
 
             Label("Model provider")
             Row(

@@ -9,6 +9,7 @@ import com.guddu.assistant.control.Brain
 import com.guddu.assistant.data.Prefs
 import com.guddu.assistant.data.Settings
 import com.guddu.assistant.model.ChatMsg
+import com.guddu.assistant.ui.Characters
 import com.guddu.assistant.voice.Speaker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,7 +36,9 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun applyVoice() {
         val s = settings.value
-        speaker.configure(s.ttsVoice, s.ttsPitch, s.ttsRate)
+        val ch = Characters.byId(s.character)
+        val pitch = if (ch.id == "guddu") s.ttsPitch else ch.pitch
+        speaker.configure(s.ttsVoice, pitch, s.ttsRate)
     }
 
     fun send(text: String) {

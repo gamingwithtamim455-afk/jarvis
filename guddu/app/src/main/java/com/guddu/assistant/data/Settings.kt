@@ -8,6 +8,7 @@ data class Settings(
     val model: String = "gemini-2.5-flash",
     val baseUrl: String = "http://127.0.0.1:11434",   // for Local (Ollama / llama.cpp OpenAI endpoint)
     val speakReplies: Boolean = true,
+    val character: String = "guddu",            // selected persona id
     val ttsVoice: String = "",                  // empty = device default
     val ttsPitch: Float = 1.0f,
     val ttsRate: Float = 1.0f,

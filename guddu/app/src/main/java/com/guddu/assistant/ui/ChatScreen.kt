@@ -1,5 +1,6 @@
 package com.guddu.assistant.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +37,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,10 +73,20 @@ fun ChatScreen(
             Modifier.fillMaxWidth().background(SurfaceDark).padding(16.dp, 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(12.dp)
-                    .background(Accent, RoundedCornerShape(50))
-            )
+            val character = Characters.byId(vm.settings.value.character)
+            if (character.id == "guddu") {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).background(SurfaceHi),
+                    contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(13.dp).background(Accent, RoundedCornerShape(50)))
+                }
+            } else {
+                Image(
+                    painter = painterResource(character.avatar),
+                    contentDescription = character.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(34.dp).clip(RoundedCornerShape(50))
+                )
+            }
             Text(
                 name,
                 color = MaterialTheme.colorScheme.onSurface,
